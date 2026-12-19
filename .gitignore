@@ -17,6 +17,7 @@ node_modules/
 frontend/dist/
 *.tsbuildinfo
 coverage/
+.vite/
 
 # Variables de entorno y secretos (solo se versiona .env.example)
 .env
