@@ -32,6 +32,7 @@ class AppError(Exception):
     status_code: int = 400
     code: str = "app_error"
     default_message: str = "The request could not be completed."
+    headers: dict[str, str] | None = None
 
     def __init__(
         self, message: str | None = None, *, details: Any | None = None
@@ -57,6 +58,7 @@ class UnauthorizedError(AppError):
     status_code = 401
     code = "unauthorized"
     default_message = "Authentication is required."
+    headers = {"WWW-Authenticate": "Bearer"}
 
 
 class ForbiddenError(AppError):
@@ -90,7 +92,12 @@ def _error_response(
 async def handle_app_error(request: Request, exc: Exception) -> JSONResponse:
     error = cast(AppError, exc)
     return _error_response(
-        request, error.status_code, error.code, error.message, error.details
+        request,
+        error.status_code,
+        error.code,
+        error.message,
+        error.details,
+        headers=error.headers,
     )
 
 
