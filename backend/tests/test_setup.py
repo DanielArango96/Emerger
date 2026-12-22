@@ -81,7 +81,9 @@ def test_setup_is_locked_after_the_first_administrator(client: TestClient) -> No
     assert second.json()["code"] == "conflict"
 
 
-def test_setup_rejects_a_short_password_without_echoing_it(client: TestClient) -> None:
+def test_setup_rejects_a_short_password_without_echoing_it(
+    client: TestClient,
+) -> None:
     response = client.post("/api/v1/setup", json={**VALID_PAYLOAD, "password": "short"})
 
     assert response.status_code == 422

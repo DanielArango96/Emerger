@@ -40,6 +40,7 @@ jobs:
       POSTGRES_DB: emerger
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -61,4 +62,3 @@ jobs:
         run: alembic check
       - name: Tests
         run: pytest --cov=app --cov-report=term-missing
-        
