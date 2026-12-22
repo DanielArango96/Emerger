@@ -253,3 +253,137 @@ def test_token_responses_are_not_cacheable(client: TestClient, user: User) -> No
 
     assert first.headers["cache-control"] == "no-store"
     assert second.headers["cache-control"] == "no-store"
+
+
+MAX_ATTEMPTS = get_settings().max_failed_login_attempts
+
+
+def fail_logins(client: TestClient, times: int) -> None:
+    for _ in range(times):
+        assert login(client, password="wrong-password-here").status_code == 401
+
+
+def test_failed_attempts_are_counted(
+    client: TestClient, user: User, db_session: Session
+) -> None:
+    fail_logins(client, 3)
+
+    db_session.refresh(user)
+    assert user.failed_login_attempts == 3
+    assert user.locked_until is None
+
+
+def test_account_locks_after_the_maximum_number_of_attempts(
+    client: TestClient, user: User, db_session: Session
+) -> None:
+    fail_logins(client, MAX_ATTEMPTS)
+
+    db_session.refresh(user)
+    assert user.locked_until is not None
+    assert user.locked_until > datetime.now(UTC)
+
+
+def test_locked_account_rejects_the_correct_password(
+    client: TestClient, user: User
+) -> None:
+    fail_logins(client, MAX_ATTEMPTS)
+
+    response = login(client)
+
+    assert response.status_code == 401
+    assert response.cookies.get(COOKIE) is None
+
+
+def test_locked_account_answers_exactly_like_a_wrong_password(
+    client: TestClient, user: User
+) -> None:
+    wrong = login(client, password="wrong-password-here")
+    fail_logins(client, MAX_ATTEMPTS)
+    locked = login(client)
+
+    assert locked.json()["code"] == wrong.json()["code"]
+    assert locked.json()["message"] == wrong.json()["message"]
+    assert locked.status_code == wrong.status_code
+
+
+def test_lockout_message_does_not_reveal_that_the_account_is_locked(
+    client: TestClient, user: User
+) -> None:
+    fail_logins(client, MAX_ATTEMPTS)
+
+    text = login(client).text.lower()
+
+    assert "lock" not in text
+    assert "blocked" not in text
+
+
+def test_successful_login_resets_the_counter(
+    client: TestClient, user: User, db_session: Session
+) -> None:
+    fail_logins(client, MAX_ATTEMPTS - 1)
+
+    assert login(client).status_code == 200
+
+    db_session.refresh(user)
+    assert user.failed_login_attempts == 0
+
+
+def test_a_new_streak_starts_from_zero_after_a_successful_login(
+    client: TestClient, user: User
+) -> None:
+    fail_logins(client, MAX_ATTEMPTS - 1)
+    assert login(client).status_code == 200
+
+    fail_logins(client, MAX_ATTEMPTS - 1)
+
+    assert login(client).status_code == 200
+
+
+def test_lockout_expires_on_its_own(
+    client: TestClient, user: User, db_session: Session
+) -> None:
+    fail_logins(client, MAX_ATTEMPTS)
+    user.locked_until = datetime.now(UTC) - timedelta(seconds=1)
+    db_session.flush()
+
+    assert login(client).status_code == 200
+
+    db_session.refresh(user)
+    assert user.locked_until is None
+    assert user.failed_login_attempts == 0
+
+
+def test_attempts_restart_after_an_expired_lockout(
+    client: TestClient, user: User, db_session: Session
+) -> None:
+    fail_logins(client, MAX_ATTEMPTS)
+    user.locked_until = datetime.now(UTC) - timedelta(seconds=1)
+    db_session.flush()
+
+    fail_logins(client, 1)
+
+    db_session.refresh(user)
+    assert user.failed_login_attempts == 1
+    assert user.locked_until is None
+
+
+def test_unknown_emails_cannot_be_locked_and_stay_generic(
+    client: TestClient, user: User
+) -> None:
+    for _ in range(MAX_ATTEMPTS + 2):
+        response = login(client, email="ghost@example.com")
+
+    assert response.status_code == 401
+    assert response.json()["code"] == "invalid_credentials"
+
+
+def test_inactive_user_with_the_right_password_is_not_counted_as_a_failure(
+    client: TestClient, user: User, db_session: Session
+) -> None:
+    user.is_active = False
+    db_session.flush()
+
+    assert login(client).status_code == 401
+
+    db_session.refresh(user)
+    assert user.failed_login_attempts == 0
