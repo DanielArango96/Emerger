@@ -28,7 +28,7 @@ jobs:
           POSTGRES_PASSWORD: ci_only_password
           POSTGRES_DB: emerger
         ports:
-          - 5432:5432
+          - 5432:5432   JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
         options: >-
           --health-cmd "pg_isready -U emerger -d emerger"
           --health-interval 5s
@@ -61,4 +61,3 @@ jobs:
         run: alembic check
       - name: Tests
         run: pytest --cov=app --cov-report=term-missing
-        

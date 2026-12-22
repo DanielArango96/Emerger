@@ -51,8 +51,9 @@ Copy-Item .env.example .env
 
 Edita `.env` y cambia `POSTGRES_PASSWORD` por una contraseña de desarrollo. Luego:
 
-```powershell
-docker compose up -d --build
+```Español: Edita .env: cambia POSTGRES_PASSWORD por una contraseña de desarrollo y JWT_SECRET por un valor aleatorio de al menos 32 caracteres (puedes generarlo con docker run --rm python:3.13-slim python -c "import secrets; print(secrets.token_urlsafe(48))")
+
+Inglés: Edit .env: set POSTGRES_PASSWORD to a development password and JWT_SECRET to a random value of at least 32 characters (generate one with docker run --rm python:3.13-slim python -c "import secrets; print(secrets.token_urlsafe(48))"). Then:
 ```
 
 - Aplicación: <http://localhost:5173>
