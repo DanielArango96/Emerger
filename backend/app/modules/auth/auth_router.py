@@ -5,7 +5,9 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.db.session import get_db
+from app.modules.auth.dependencies import CurrentUser
 from app.modules.auth.exceptions import InvalidRefreshTokenError
+from app.modules.auth.models import User
 from app.modules.auth.repository import AuthRepository
 from app.modules.auth.schemas import AuthUser, LoginRequest, TokenResponse
 from app.modules.auth.service import AuthService, AuthSession
@@ -41,17 +43,10 @@ def _set_refresh_cookie(response: Response, token: str, settings: Settings) -> N
 
 
 def _token_response(session: AuthSession) -> TokenResponse:
-    user = session.user
     return TokenResponse(
         access_token=session.access_token,
         expires_in=session.expires_in,
-        user=AuthUser(
-            id=user.id,
-            email=user.email,
-            full_name=user.full_name,
-            role=user.role.name,
-            permissions=sorted(permission.code for permission in user.role.permissions),
-        ),
+        user=_auth_user(session.user),
     )
 
 
@@ -107,3 +102,19 @@ def logout(
         samesite="lax",
     )
     response.headers["Cache-Control"] = "no-store"
+
+
+def _auth_user(user: User) -> AuthUser:
+    return AuthUser(
+        id=user.id,
+        email=user.email,
+        full_name=user.full_name,
+        role=user.role.name,
+        permissions=sorted(permission.code for permission in user.role.permissions),
+    )
+
+
+@router.get("/me", response_model=AuthUser)
+def me(user: CurrentUser, response: Response) -> AuthUser:
+    response.headers["Cache-Control"] = "no-store"
+    return _auth_user(user)
