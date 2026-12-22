@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 7
     cookie_secure: bool = False
+    max_failed_login_attempts: int = 5
+    lockout_minutes: int = 15
 
     @field_validator("jwt_secret")
     @classmethod

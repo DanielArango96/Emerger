@@ -73,24 +73,44 @@ class AuthService:
     def login(
         self, *, email: str, password: str, user_agent: str | None
     ) -> AuthSession:
-        user = self.repository.get_user_by_email(email.strip().lower())
+        now = datetime.now(UTC)
+        user = self.repository.get_user_by_email(email.strip().lower(), for_update=True)
         if user is None:
             burn_password_check(password)
             raise InvalidCredentialsError()
 
+        if user.locked_until is not None:
+            if user.locked_until > now:
+                # Locked: the answer is the same generic one, so attackers learn
+                # nothing about the account.
+                burn_password_check(password)
+                raise InvalidCredentialsError()
+            user.locked_until = None
+            user.failed_login_attempts = 0
+
         valid, upgraded_hash = verify_and_update(password, user.password_hash)
-        if not valid or not user.is_active:
+        if not valid:
+            self._register_failed_attempt(user, now)
+            self.repository.commit()
+            raise InvalidCredentialsError()
+        if not user.is_active:
             raise InvalidCredentialsError()
         if upgraded_hash is not None:
             user.password_hash = upgraded_hash
 
-        now = datetime.now(UTC)
+        user.failed_login_attempts = 0
+        user.locked_until = None
         user.last_login_at = now
         session = self._issue_session(
             user, family_id=uuid.uuid4(), user_agent=user_agent, now=now
         )
         self.repository.commit()
         return session
+
+    def _register_failed_attempt(self, user: User, now: datetime) -> None:
+        user.failed_login_attempts += 1
+        if user.failed_login_attempts >= self.settings.max_failed_login_attempts:
+            user.locked_until = now + timedelta(minutes=self.settings.lockout_minutes)
 
     def refresh(self, *, raw_token: str, user_agent: str | None) -> AuthSession:
         now = datetime.now(UTC)

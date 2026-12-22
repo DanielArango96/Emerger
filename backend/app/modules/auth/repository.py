@@ -34,8 +34,11 @@ class AuthRepository:
         self.session.flush()
         return user
 
-    def get_user_by_email(self, email: str) -> User | None:
-        return self.session.scalar(select(User).where(User.email == email))
+    def get_user_by_email(self, email: str, *, for_update: bool = False) -> User | None:
+        statement = select(User).where(User.email == email)
+        if for_update:
+            statement = statement.with_for_update(of=User)
+        return self.session.scalar(statement)
 
     def get_user_by_id(self, user_id: uuid.UUID) -> User | None:
         return self.session.get(User, user_id)
