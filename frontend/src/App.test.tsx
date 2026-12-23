@@ -3,22 +3,32 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import App from './App'
 
+const HEALTH = {
+  status: 'ok',
+  database: 'up',
+  app: 'Emerger API',
+  version: '0.1.0',
+  environment: 'development',
+}
+const NO_SESSION = {
+  code: 'invalid_refresh_token',
+  message: 'No session.',
+  details: null,
+  request_id: 'test-request',
+}
+
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe('App', () => {
   it('renders the EMERGER heading and the backend status on the home route', async () => {
-    const body = {
-      status: 'ok',
-      database: 'up',
-      app: 'Emerger API',
-      version: '0.1.0',
-      environment: 'development',
-    }
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify(body), { status: 200 }),
-    )
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).includes('/api/v1/auth/refresh')) {
+        return new Response(JSON.stringify(NO_SESSION), { status: 401 })
+      }
+      return new Response(JSON.stringify(HEALTH), { status: 200 })
+    })
 
     render(<App />)
 
