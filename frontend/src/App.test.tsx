@@ -43,8 +43,8 @@ describe('App', () => {
 
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: 'EMERGER' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Hola, Ana' })).toBeInTheDocument()
     expect(await screen.findByText(/base de datos conectada/i)).toBeInTheDocument()
-    expect(screen.getByText(/ana pérez/i)).toBeInTheDocument()
+    expect(screen.getByText('Ana Pérez')).toBeInTheDocument()
   })
 })
