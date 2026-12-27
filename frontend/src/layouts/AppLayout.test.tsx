@@ -34,6 +34,13 @@ function mockApi() {
     if (url.endsWith('/api/v1/setup/status')) {
       return new Response(JSON.stringify({ setup_required: false }), { status: 200 })
     }
+    if (url.endsWith('/api/v1/users/roles')) {
+      return new Response(JSON.stringify([]), { status: 200 })
+    }
+    if (url.includes('/api/v1/users?')) {
+      const empty = { items: [], total: 0, page: 1, page_size: 10 }
+      return new Response(JSON.stringify(empty), { status: 200 })
+    }
     if (url.endsWith('/health')) {
       return new Response(JSON.stringify(HEALTH), { status: 200 })
     }
