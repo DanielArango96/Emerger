@@ -16,13 +16,13 @@
 
 ### Estado
 
-En desarrollo. **Fase 1 (configuración inicial) completa.** La aplicación muestra el estado de la API y de la base de datos. Los módulos de negocio se construyen por fases:
+En desarrollo. **Fases 1 (configuración inicial) y 2 (autenticación y usuarios) completas.** Ya puedes crear el administrador, iniciar sesión, gestionar usuarios y roles, y el menú se adapta al rol. Los módulos de negocio se construyen por fases:
 
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Configuración inicial, Docker y CI | ✅ |
-| 2 | Autenticación, roles y usuarios | ⏳ |
-| 3 | Productos e inventario | |
+| 2 | Autenticación, roles y usuarios | ✅ |
+| 3 | Productos e inventario | ⏳ |
 | 4 | Punto de venta y caja básica | |
 | 5 | Clientes, proveedores y compras | |
 | 6 | Caja completa y gastos | |
@@ -60,6 +60,19 @@ Inglés: Edit .env: set POSTGRES_PASSWORD to a development password and JWT_SECR
 - Documentación de la API: <http://localhost:8000/docs>
 
 Para apagar todo: `docker compose down`.
+### Primer uso
+
+1. Abre <http://localhost:5173>. Si todavía no hay usuarios, el asistente de configuración inicial te pide crear la cuenta de **administrador** (contraseña de 10 a 128 caracteres).
+2. Inicia sesión. Desde **Usuarios**, el administrador crea las cuentas de gerentes y cajeros.
+3. El menú muestra solo lo que cada rol puede usar.
+
+| Rol | Puede |
+|---|---|
+| Administrador | Todo, incluida la gestión de usuarios |
+| Gerente | Catálogo, inventario, compras, caja y reportes |
+| Cajero | Punto de venta, clientes y su propia caja |
+
+Cómo funcionan las sesiones, el bloqueo de cuentas y los permisos está en [`docs/architecture/authentication.md`](docs/architecture/authentication.md).
 
 ### Desarrollo local
 
@@ -84,6 +97,8 @@ npm run dev
 ```
 
 Comprobaciones de calidad:
+
+Las pruebas del backend usan su propia base de datos (`emerger_test`), que se crea sola. La base de desarrollo no se toca.
 
 ```powershell
 # Backend (desde backend/)
@@ -118,7 +133,7 @@ docs/       Arquitectura, modelo de datos, flujo de trabajo y ADR
 
 ### Status
 
-Work in progress. **Phase 1 (initial setup) is complete.** The app shows the status of the API and the database. Business modules are built in phases, see the table above.
+Work in progress. **Phases 1 (initial setup) and 2 (authentication and users) are complete.** You can create the administrator, sign in, manage users and roles, and the menu adapts to the role. Business modules are built in phases, see the table above.
 
 ### Tech stack
 
@@ -149,6 +164,14 @@ docker compose up -d --build
 
 Stop everything with `docker compose down`.
 
+### First use
+
+1. Open <http://localhost:5173>. While there are no users, the first-run wizard asks you to create the **administrator** account (password of 10 to 128 characters).
+2. Sign in. From **Users**, the administrator creates manager and cashier accounts.
+3. The menu only shows what each role can use.
+
+Sessions, account lockout and permissions are described in [`docs/architecture/authentication.md`](docs/architecture/authentication.md).
+
 ### Local development
 
 See the commands in the Spanish section: start the database with Docker, then run the backend with `uvicorn` and the frontend with `npm run dev`.
@@ -160,3 +183,4 @@ Modular monolith with three parts: a React app, a FastAPI API and a PostgreSQL d
 ### License
 
 [MIT](LICENSE)
+

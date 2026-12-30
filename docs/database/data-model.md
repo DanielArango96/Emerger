@@ -1,6 +1,6 @@
 # Data model
 
-Status: **planned**. Tables are created progressively with Alembic migrations, starting in Phase 2. The initial migration is intentionally empty.
+Status: **in progress**. Tables are created progressively with Alembic migrations. Implemented so far: the authentication tables, described in [auth-schema.md](auth-schema.md). The rest are planned.
 
 ## Conventions
 
