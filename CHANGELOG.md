@@ -2,7 +2,7 @@
 
 All notable changes are documented here. The format follows Keep a Changelog and the project uses semantic versioning.
 
-## [0.2.0] - 2026-12-29
+## [0.2.0] - 2026-12-30
 
 ### Added
 - Roles, permissions, users and refresh tokens tables with seeded roles (administrator, manager, cashier) and 25 permissions.

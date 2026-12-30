@@ -60,6 +60,7 @@ Inglés: Edit .env: set POSTGRES_PASSWORD to a development password and JWT_SECR
 - Documentación de la API: <http://localhost:8000/docs>
 
 Para apagar todo: `docker compose down`.
+
 ### Primer uso
 
 1. Abre <http://localhost:5173>. Si todavía no hay usuarios, el asistente de configuración inicial te pide crear la cuenta de **administrador** (contraseña de 10 a 128 caracteres).
@@ -73,6 +74,7 @@ Para apagar todo: `docker compose down`.
 | Cajero | Punto de venta, clientes y su propia caja |
 
 Cómo funcionan las sesiones, el bloqueo de cuentas y los permisos está en [`docs/architecture/authentication.md`](docs/architecture/authentication.md).
+
 
 ### Desarrollo local
 
@@ -107,6 +109,8 @@ ruff check . ; ruff format --check . ; mypy app tests ; pytest
 # Frontend (desde frontend/)
 npm run lint ; npm run format:check ; npm test ; npm run build
 ```
+
+Las pruebas del backend usan su propia base de datos (`emerger_test`), que se crea sola. La base de desarrollo no se toca.
 
 ### Arquitectura
 
@@ -169,6 +173,10 @@ Stop everything with `docker compose down`.
 1. Open <http://localhost:5173>. While there are no users, the first-run wizard asks you to create the **administrator** account (password of 10 to 128 characters).
 2. Sign in. From **Users**, the administrator creates manager and cashier accounts.
 3. The menu only shows what each role can use.
+
+Sessions, account lockout and permissions are described in [`docs/architecture/authentication.md`](docs/architecture/authentication.md).
+
+
 
 Sessions, account lockout and permissions are described in [`docs/architecture/authentication.md`](docs/architecture/authentication.md).
 
